@@ -1,0 +1,1 @@
+-- Sample invoice records will be added after the schema is finalized.

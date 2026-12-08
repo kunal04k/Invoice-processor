@@ -1,0 +1,208 @@
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">I</div>
+      <span>Invoice<span class="brand-light">Flow</span></span>
+    </div>
+
+    <p class="menu-heading">WORKSPACE</p>
+
+    <nav>
+      <button class="nav-item active" (click)="setPage('Dashboard')">
+        <span>▦</span> Dashboard
+      </button>
+
+      <button class="nav-item" (click)="setPage('All Invoices')">
+        <span>▤</span> All Invoices
+      </button>
+
+      <button class="nav-item" (click)="setPage('Pending Review')">
+        <span>◷</span> Pending Review
+        <span class="nav-count">{{ pendingCount }}</span>
+      </button>
+
+      <button class="nav-item" (click)="setPage('Approved')">
+        <span>✓</span> Approved
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-avatar">AP</div>
+      <div>
+        <strong>Admin User</strong>
+        <small>Accounts Manager</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <span class="breadcrumb">Workspace /</span>
+        <strong>{{ activePage }}</strong>
+      </div>
+
+      <div class="top-right">
+        <span class="online-dot"></span>
+        System Online
+        <div class="profile-avatar">AP</div>
+      </div>
+    </header>
+
+    <section class="page-content">
+@if (activePage !== 'Review Invoice') {
+      <div class="welcome-section">
+        <div>
+          <p class="eyebrow">INVOICE MANAGEMENT</p>
+          <h1>{{ activePage }}</h1>
+          <p class="subtitle">
+            Manage, review and approve your invoices in one place.
+          </p>
+        </div>
+
+        <label class="upload-button">
+          + Upload Invoice
+          <input
+            type="file"
+            accept=".pdf,.png,.jpg,.jpeg"
+            (change)="onFileSelected($event)"
+          />
+        </label>
+      </div>
+
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon purple">▤</div>
+          <p>Total Invoices</p>
+          <h2>{{ invoices.length }}</h2>
+          <small>All uploaded invoices</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orange">◷</div>
+          <p>Pending Review</p>
+          <h2>{{ pendingCount }}</h2>
+          <small>Awaiting your approval</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">✓</div>
+          <p>Approved</p>
+          <h2>{{ approvedCount }}</h2>
+          <small>Successfully approved</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon blue">₹</div>
+          <p>Total Invoice Value</p>
+          <h2>₹{{ totalAmount | number }}</h2>
+          <small>Total value of uploaded invoices</small>
+        </div>
+
+      </div>
+
+      <div class="upload-panel">
+        <div class="upload-symbol">↑</div>
+
+        <div class="upload-info">
+          <h3>Upload a new invoice</h3>
+          <p>Choose a PDF or image to begin AI-powered extraction.</p>
+          <small>Supported formats: PDF, PNG, JPG</small>
+          @if (selectedFile) {
+            <p class="selected-file">{{ selectedFile.name }}</p>
+          }
+          @if (message) {
+            <p class="upload-message">{{ message }}</p>
+          }
+        </div>
+
+        <button class="secondary-button" (click)="uploadInvoice()">
+          Start Processing
+        </button>
+      </div>
+
+      <div class="table-panel">
+
+        <div class="table-heading">
+          <div>
+            <h3>Recent Invoices</h3>
+            <p>Review and manage your uploaded invoices.</p>
+          </div>
+          <span class="record-count">{{ invoices.length }} Records</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>INVOICE ID</th>
+                <th>VENDOR</th>
+                <th>AMOUNT</th>
+                <th>INVOICE DATE</th>
+                <th>STATUS</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (invoice of invoices; track invoice.id) {
+                <tr>
+                  <td class="invoice-id">{{ invoice.id }}</td>
+                  <td class="vendor-name">{{ invoice.vendor }}</td>
+                  <td>₹{{ invoice.amount | number }}</td>
+                  <td>{{ invoice.date }}</td>
+                  <td>
+                    <span
+                      class="status"
+                      [class.pending]="invoice.status === 'PENDING_REVIEW'"
+                      [class.approved]="invoice.status === 'APPROVED'"
+                    >
+                      {{ invoice.status === 'PENDING_REVIEW' ? 'Pending Review' : 'Approved' }}
+                    </span>
+                  </td>
+                  <td>
+                  <button class="view-button" (click)="selectInvoice(invoice)">
+  View
+</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <footer>
+        InvoiceFlow © 2026 | Human-in-the-Loop Invoice Processor
+      </footer>
+      }
+      @if (activePage === 'Review Invoice' && selectedInvoice) {
+  <div class="table-panel review-panel">
+    <h2>Review Invoice</h2>
+    <p>Check the extracted details and correct them if necessary.</p>
+
+    <div class="review-form">
+      <label>Vendor Name</label>
+      <input type="text" [(ngModel)]="editVendor">
+
+      <label>Invoice Amount (₹)</label>
+      <input type="number" [(ngModel)]="editAmount">
+
+      <label>Invoice Date</label>
+      <input type="text" [(ngModel)]="editDate" placeholder="09 Dec 2026">
+
+      <div class="review-actions">
+        <button (click)="setPage('Dashboard')">Back</button>
+        <button (click)="approveInvoice()">Approve Invoice</button>
+      </div>
+    </div>
+  </div>
+}
+
+    </section>
+  </main>
+</div>
